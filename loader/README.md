@@ -120,3 +120,25 @@ python loader/flag_anomalies.py --site frontend/public/data --top 20  # print mo
 ```
 
 Settings: `--window` (30), `--threshold` (3), `--min-sold` (5).
+
+## Update study (`update_study.py`)
+
+The main test of the research question. Every scored day (same rules as above: at least 5 sales) goes into one of two groups: **after an update** (the update went live that day or up to 3 days before) or **normal**. Only days from the first update in the timeline onward are used, so older updates that aren't in the CSV can't sneak into the normal group.
+
+It reports the typical (median) daily move in each group, their ratio, and a one-sided **Mann-Whitney U test**. The test ranks all the moves together and asks whether the after-update moves sit higher than chance would put them. It uses ranks, so a few huge outliers can't decide the result. A p-value under 0.05 means a gap that big would be unlikely if updates made no difference. It also reports *P(after > normal)*: pick one move from each group at random, how often is the after-update one bigger (0.5 = no difference).
+
+Results are split by update type, and each update gets a **lift**: its typical move in the 4 days after it, divided by the typical move in the 30 days before it.
+
+The test is plain Python, checked against SciPy in the tests, so the server needs nothing extra.
+
+## Evaluation (`label_sample.py`, `evaluate.py`)
+
+`label_sample.py` writes a shuffled CSV of flagged days, big moves that were not flagged, and random days, without saying which is which. Fill the `real` column with `y` or `n` by looking at each item's chart. `evaluate.py` then reports:
+
+| Number | Meaning |
+| --- | --- |
+| Freshness | age of the newest snapshot, share of items with a price in the last 2 days |
+| Coverage | share of days with a price between each item's first and last day, longest gap |
+| Precision | of the labeled days we flagged, how many were real events |
+| Recall | of the labeled real events, how many we flagged |
+| Cost | `--hourly-usd` x 730 hours, and per million stored daily price points |
