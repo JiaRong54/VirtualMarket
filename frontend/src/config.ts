@@ -4,7 +4,7 @@
 export interface Section {
   path: string
   label: string
-  icon: 'dashboard' | 'watchlist' | 'compare' | 'movements' | 'profile'
+  icon: 'dashboard' | 'watchlist' | 'compare' | 'movements' | 'research' | 'profile'
   blurb: string
 }
 
@@ -32,6 +32,12 @@ export const SECTIONS: Section[] = [
     label: 'Price Movements',
     icon: 'movements',
     blurb: 'Unusual moves, lined up against game updates',
+  },
+  {
+    path: '/research',
+    label: 'Research',
+    icon: 'research',
+    blurb: 'Do game updates move skin prices? Our results and evaluation',
   },
   {
     path: '/profile',

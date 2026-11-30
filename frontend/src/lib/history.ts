@@ -97,3 +97,49 @@ export async function loadAnomalies(signal?: AbortSignal, game: Game = 'cs2'): P
   const data = await getJson<AnomalyReport>(`${BASE}${game === 'dota2' ? '/dota2' : '/csgo2'}/anomalies.json`, signal)
   return data && Array.isArray(data.flags) && data.summary ? data : null
 }
+
+/** One side of an after-update vs normal-day comparison (update_study.py). */
+export interface StudyGroup {
+  days: number
+  median_pct: number | null
+  mean_pct: number | null
+}
+
+export interface StudyComparison {
+  after: StudyGroup
+  normal: StudyGroup
+  ratio?: number | null
+  p_value?: number
+  prob_after_bigger?: number
+}
+
+export interface StudyReport {
+  generated: string
+  settings: { after_update_days: number; min_sold: number; from: string; baseline_days: number }
+  items: number
+  updates: number
+  overall: StudyComparison
+  by_type: (StudyComparison & { type: string; events: number })[]
+  events: { date: string; label: string; type: string; item_days: number; median_pct: number; baseline_pct: number; lift: number | null }[]
+}
+
+export async function loadStudy(signal?: AbortSignal, game: Game = 'cs2'): Promise<StudyReport | null> {
+  const data = await getJson<StudyReport>(`${BASE}${game === 'dota2' ? '/dota2' : '/csgo2'}/study.json`, signal)
+  return data && data.overall && Array.isArray(data.by_type) ? data : null
+}
+
+/** Evaluation numbers from loader/evaluate.py, one file for both games. */
+export interface EvaluationReport {
+  generated: string
+  games: Record<string, {
+    freshness: { snapshot_age_hours: number | null; items: number; items_fresh_2d: number; share_fresh_2d: number | null }
+    gaps: { coverage: number | null; missing_days: number; longest_gap_days: number; observations: number }
+    accuracy?: { labeled: number; precision: number | null; recall: number | null }
+  }>
+  cost: { monthly_usd: number; usd_per_million_obs: number | null; hourly_usd: number }
+}
+
+export async function loadEvaluation(signal?: AbortSignal): Promise<EvaluationReport | null> {
+  const data = await getJson<EvaluationReport>(`${BASE}/evaluation.json`, signal)
+  return data && data.games ? data : null
+}

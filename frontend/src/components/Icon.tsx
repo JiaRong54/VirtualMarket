@@ -6,6 +6,7 @@ const PATHS: Record<Section['icon'], string> = {
   watchlist: 'M12 4l2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z',
   compare: 'M8 4v16M16 4v16M4 8h8M12 16h8',
   movements: 'M3 17l5-6 4 3 5-7 4 4',
+  research: 'M10 4a6 6 0 104.5 10L20 19.5M7 10h6M10 7v6',
   profile: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5',
 }
 

@@ -3,6 +3,7 @@ import { Layout } from './components/Layout'
 import { Dashboard } from './pages/Dashboard'
 import { Compare } from './pages/Compare'
 import { Movements } from './pages/Movements'
+import { Research } from './pages/Research'
 import { Profile } from './pages/Profile'
 import { Item } from './pages/Item'
 import { Watchlist } from './pages/Watchlist'
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="watchlist" element={<Watchlist />} />
           <Route path="compare" element={<Compare />} />
           <Route path="movements" element={<MarketPage movements />} />
+          <Route path="research" element={<Research />} />
           <Route path="profile" element={<Profile />} />
           <Route path="item/:name" element={<Item />} />
           <Route path="*" element={<Navigate to="/" replace />} />

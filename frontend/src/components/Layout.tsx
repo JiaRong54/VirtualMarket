@@ -23,7 +23,7 @@ export function Layout() {
 
         <nav className="nav" aria-label="Sections">
           {SECTIONS.map((s) => (
-            <NavLink key={s.path} to={dota && (s.path === '/' || s.path === '/movements' || s.path === '/compare') ? `${s.path}?game=dota2` : s.path} end={s.path === '/'} className="nav-link">
+            <NavLink key={s.path} to={dota && (s.path === '/' || s.path === '/movements' || s.path === '/compare' || s.path === '/research') ? `${s.path}?game=dota2` : s.path} end={s.path === '/'} className="nav-link">
               <Icon name={s.icon} />
               {s.label}
             </NavLink>
