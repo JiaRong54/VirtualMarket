@@ -7,30 +7,31 @@ import sqlite3
 import time
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 COOKIE = "vm_session"
 TTL = 604800
 
 class Credentials(BaseModel):
     email: str = Field(min_length=3, max_length=254)
-    password: str = Field(min_length=12, max_length=128)
+    password: str = Field(min_length=10, max_length=128)
+
+
+Username = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r'^[A-Za-z0-9_.-]{3,32}$')]
 
 
 class Registration(Credentials):
-    # Optional for older clients; the current registration UI requires a name.
-    username: str | None = None
+    password: str = Field(min_length=10, max_length=20)
+    username: Username | None = None
 
-    @field_validator('username')
-    @classmethod
-    def validate_username(cls, value):
-        if value is None:
-            return value
-        value = value.strip()
-        if not re.fullmatch(r'[A-Za-z0-9_.-]{3,32}', value):
-            raise ValueError('Username must be 3-32 letters, numbers, dots, underscores or hyphens.')
-        return value
+
+class ProfileSettings(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    username: Username
+    icon: Literal['star', 'chart', 'grid'] | None
+
 
 @contextmanager
 def connection(path):
@@ -146,6 +147,19 @@ def install_accounts(app, db_path=None):
     def profile(user=Depends(current_user)):
         return user
 
+    def write_user(request: Request, user=Depends(current_user)):
+        expected = request.headers.get('X-VirtualMarket-User')
+        if expected is not None and expected != str(user['id']):
+            raise HTTPException(409, 'Account changed. Refresh before editing.')
+        return user
+
+    @router.put("/me/profile")
+    def save_profile(data: ProfileSettings, user=Depends(write_user)):
+        with connection(path) as db:
+            db.execute("UPDATE users SET username=?, icon=? WHERE id=?",
+                       (data.username, data.icon, user['id']))
+        return {**user, 'username': data.username, 'icon': data.icon}
+
     app.include_router(router)
     from .watchlist import install_watchlist
-    install_watchlist(app, path, current_user)
+    install_watchlist(app, path, current_user, write_user)

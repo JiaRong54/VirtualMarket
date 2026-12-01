@@ -1,5 +1,5 @@
 import type { Game } from '../types/market'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { MarketTable } from '../components/MarketTable'
 import { loadLatestSnapshot, type Snapshot } from '../lib/api'
 import { formatAge, formatCount } from '../lib/format'
@@ -12,7 +12,6 @@ export function Dashboard({ game = 'cs2' }: { game?: Game }) {
     const controller = new AbortController()
     let pending = false
     let previousPayload = ''
-    setSnapshot(null)
     const refresh = async () => {
       if (pending || document.hidden) return
       pending = true
@@ -36,13 +35,6 @@ export function Dashboard({ game = 'cs2' }: { game?: Game }) {
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [game])
-
-  // Keep the full catalog; the table paginates it.
-  const rows = useMemo(() => {
-    if (!snapshot) return []
-    return [...snapshot.rows]
-      .sort((a, b) => b.lowest_price_minor - a.lowest_price_minor)
-  }, [snapshot])
 
   const tiles = [
     {
@@ -70,7 +62,7 @@ export function Dashboard({ game = 'cs2' }: { game?: Game }) {
         ))}
       </div>
 
-      <MarketTable rows={rows} game={game} />
+      <MarketTable rows={snapshot?.rows ?? []} game={game} />
     </>
   )
 }

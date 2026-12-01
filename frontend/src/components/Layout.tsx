@@ -61,9 +61,6 @@ export function Layout() {
                 DOTA 2
               </button>
             </div>}
-            {!['/watchlist', '/compare', '/profile'].includes(pathname.replace(/\/+$/, '')) && (
-              <input className="search" type="search" placeholder="Search items" disabled />
-            )}
           </div>
         </header>
 

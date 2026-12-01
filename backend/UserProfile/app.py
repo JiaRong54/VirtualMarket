@@ -10,7 +10,7 @@ def create_app(db_path=None):
 
     @app.get('/', response_class=HTMLResponse, include_in_schema=False)
     def account_page():
-        return HTMLResponse(Path(__file__).with_name('frontend').joinpath('index.html').read_text(encoding='utf-8'),
+        return HTMLResponse((Path(__file__).resolve().parents[2] / 'frontend/account/index.html').read_text(encoding='utf-8'),
                             headers={'Cache-Control': 'no-store'})
 
     return app

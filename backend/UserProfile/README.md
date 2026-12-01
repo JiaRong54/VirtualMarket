@@ -5,17 +5,17 @@ account lookup, logout, and persistent per-account watchlists. It serves a local
 test page at `/` and API documentation at `/docs`. The React Profile, Watchlist,
 and item pages now use this service through the Vite development proxy. This
 change has not been deployed to AWS.
-No Steam ID, profile editing, email verification, or password reset is included.
+No Steam ID, email verification, or password reset is included.
 
 Registration now accepts a display `username` (3-32 letters, numbers, dots,
 underscores, or hyphens). Sign-in still uses email and password. Usernames are
 display names, not unique login identifiers. Older clients that omit the name
-receive `User<id>`. Profile displays `Hi, <username>` and a default avatar.
+receive `User<id>`. Profile displays the saved username and icon.
 
-The nullable `users.icon` column reserves a future managed avatar storage key.
-It defaults to NULL. There is no upload endpoint or avatar editing yet, and the
-frontend currently renders only the default avatar. Clients cannot set `icon`
-through registration. `/api/me` and the watchlist user object include both fields.
+In Profile, choose **Edit profile** to change the username and pick an icon.
+The frontend saves both fields with `PUT /api/me/profile`. The session selects
+the account. The icon column holds `star`, `chart`, `grid`, or NULL for the
+default profile icon. Both `/api/me` and `/api/watchlist` return the saved fields.
 
 Startup upgrades the previous users table by adding these columns in place;
 existing accounts receive `User<id>` and retain passwords, sessions and watchlists.
@@ -29,7 +29,7 @@ expanded schema, so a rollback needs matching application/schema handling.
 - `accounts.py`: account routes, password hashing, cookies, and login throttling.
 - `watchlist.py`: authenticated list, add, and remove routes.
 - `app.py`: standalone FastAPI service and local test page.
-- `frontend/index.html`: register, confirm password, login, and logout UI.
+- `../../frontend/account/index.html`: register, confirm password, login, and logout UI.
 - Local-only `tests/test_accounts.py`: lifecycle, isolation, validation, persistence, expiration,
   hashing, throttling, request-header checks, and legacy-schema preservation.
 - Local-only `tests/test_watchlist.py`: watchlist persistence, isolation, and validation.
@@ -45,7 +45,7 @@ $env:COOKIE_SECURE = "false"
 python -m uvicorn backend.UserProfile.app:app --host 127.0.0.1 --port 8001
 ```
 
-Open http://127.0.0.1:8001. Register with an email and a 12-128 character password,
+Open http://127.0.0.1:8001. Register with an email and a 10-20 character password,
 then sign in, refresh the page, and sign out. Confirmation is checked in the page
 and never stored. Email addresses are normalized to lowercase; email ownership
 is not verified. This is for local testing and is not a production-ready auth rollout.

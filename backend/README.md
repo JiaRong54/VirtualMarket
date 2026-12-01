@@ -2,6 +2,7 @@
 
 Run all commands from the repository root with Python 3.10 or later.
 
+- UserProfile/: email accounts, sessions and account watchlists. The local account page lives in frontend/account/ at the repository root.
 - api/: read-only market history HTTP API.
 - steam/: Steam download, collection, and website publishing.
 - db/: database utilities, schema, and ignored runtime databases.

@@ -6,7 +6,7 @@
 
 The team decided to use the Steam Community Market as the only price source for CS2 and Dota 2. This Lambda pulled from Skinport, so it no longer fits the project.
 
-Steam collection now runs on EC2 with `backend/steam_sync.py` on a systemd timer. See `deploy/aws/install-steam-sync.sh`.
+Steam collection now runs on EC2 with `backend/steam/steam_sync.py` on a systemd timer. See `deploy/aws/install-steam-sync.sh`.
 
 ## What is kept
 

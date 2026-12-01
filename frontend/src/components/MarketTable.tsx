@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import type { Game, PriceObservation } from '../types/market'
 import { formatAge, formatCount, formatPrice } from '../lib/format'
 import { itemPath } from '../lib/history'
+
+import { catalogIndex, filterListings, sortOptions, type ListingSort } from '../lib/listings'
 
 interface MarketTableProps {
   game?: Game
@@ -15,16 +17,24 @@ const SKELETON_ROWS = 8
 
 // The main market table. Give it rows and it draws them.
 // Give it an empty list and it draws the placeholder.
-export function MarketTable({ rows, game = 'cs2' }: MarketTableProps) {
+export function MarketTable({ rows: source, game = 'cs2' }: MarketTableProps) {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('')
+  const [sort, setSort] = useState<ListingSort>('highest')
+  const [suggesting, setSuggesting] = useState(false)
+  const catalog = useMemo(() => catalogIndex(source, game), [source, game])
+  const categories = useMemo(() => [...new Set(catalog.map(entry => entry.category))].sort(), [catalog])
+  const rows = useMemo(() => filterListings(catalog, query, category, sort), [catalog, query, category, sort])
+  const noMatch = source.length > 0 && rows.length === 0
   const empty = rows.length === 0
   const pages = Math.max(1, Math.ceil(rows.length / pageSize))
   const currentPage = Math.min(page, pages)
   const start = (currentPage - 1) * pageSize
   const visibleRows = rows.slice(start, start + pageSize)
   const label = empty
-    ? 'awaiting data'
+    ? (noMatch ? '0 items' : 'awaiting data')
     : `${formatCount(start + 1)}–${formatCount(start + visibleRows.length)} of ${formatCount(rows.length)} items`
 
   return (
@@ -34,6 +44,29 @@ export function MarketTable({ rows, game = 'cs2' }: MarketTableProps) {
         <span className="pill">{label}</span>
       </div>
 
+      <div className="listing-tools">
+        <div className="listing-search" onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setSuggesting(false)
+        }} onKeyDown={event => { if (event.key === 'Escape') setSuggesting(false) }}>
+          <label>Search items<input type="search" value={query} placeholder="Search listings"
+            onFocus={() => setSuggesting(true)} onClick={() => setSuggesting(true)}
+            onChange={event => { setQuery(event.target.value); setPage(1); setSuggesting(true) }} /></label>
+          {suggesting && <div className="listing-suggestions">
+            {rows.slice(0, 6).map(row => <Link key={row.item_name} to={itemPath(row.item_name, game)}>
+              {row.item_name}<small>{formatPrice(row.lowest_price_minor)}</small></Link>)}
+            {!rows.length && <span>{noMatch ? 'No matching items' : 'No listings available'}</span>}
+          </div>}
+        </div>
+        <label>{game === 'cs2' ? 'Item category' : 'Item quality'}
+          <select value={category} onChange={event => { setCategory(event.target.value); setPage(1) }}>
+            <option value="">All {game === 'cs2' ? 'categories' : 'qualities'}</option>
+            {categories.map(value => <option key={value}>{value}</option>)}
+          </select>
+        </label>
+        <label>Sort by<select value={sort} onChange={event => { setSort(event.target.value as ListingSort); setPage(1) }}>
+          {Object.entries(sortOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select></label>
+      </div>
       <div className="table-wrap">
         <table className={empty ? 'market is-empty' : 'market'}>
           <colgroup>
@@ -82,10 +115,9 @@ export function MarketTable({ rows, game = 'cs2' }: MarketTableProps) {
 
         {empty && (
           <div className="table-overlay">
-            <strong>No Steam listing prices available yet</strong>
+            <strong>{noMatch ? 'No matching listings' : 'No Steam listing prices available yet'}</strong>
             <span>
-              Prices will appear after Steam Market observations are published.
-              Historical sale prices are shown separately on item pages.
+              {noMatch ? 'Try another category or search term.' : 'Prices will appear after Steam Market observations are published.'}
             </span>
           </div>
         )}

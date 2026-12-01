@@ -22,9 +22,9 @@
     <form id="account-form">
       <label id="username-label" hidden>Username<input id="username" type="text" minlength="3" maxlength="32" autocomplete="nickname" pattern="[A-Za-z0-9_.\-]{3,32}"></label>
       <label>Email<input id="email" type="email" maxlength="254" autocomplete="username" required></label>
-      <label>Password<input id="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" required></label>
-      <label id="confirm-label" hidden>Confirm password<input id="confirm" type="password" maxlength="128" autocomplete="new-password"></label>
-      <p>Use 12–128 characters for your password.</p>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+      <label id="confirm-label" hidden>Confirm password<input id="confirm" type="password" autocomplete="new-password"></label>
+      <p id="password-hint" hidden>Use 10-20 characters for your password.</p>
       <button id="submit" type="submit">Sign in</button>
     </form>
     <button id="toggle" class="secondary" type="button">Create an account</button>
@@ -62,6 +62,7 @@
     $('heading').textContent = value ? 'Create an account' : 'Sign in';
     $('submit').textContent = value ? 'Register' : 'Sign in';
     $('toggle').textContent = value ? 'Already registered? Sign in' : 'Create an account';
+    $('password-hint').hidden = !value;
     $('confirm-label').hidden = !value;
     $('confirm').required = value;
     $('password').autocomplete = value ? 'new-password' : 'current-password';
@@ -71,6 +72,10 @@
   $('toggle').onclick = () => setMode(!registering);
   $('account-form').onsubmit = async (event) => {
     event.preventDefault();
+    const length = Array.from($('password').value).length;
+    if (registering && (length < 10 || length > 20)) {
+      $('message').textContent = 'Use 10-20 characters for your password.'; return;
+    }
     if (registering && $('password').value !== $('confirm').value) {
       $('message').textContent = 'Passwords do not match.'; return;
     }

@@ -41,9 +41,15 @@ npm run preview   # serves dist/ to check the production build
 npm run lint      # checks code style
 ```
 
+On Dashboard, focus **Search items** for up to six matching listings. Select a
+listing to open its item page. CS2 categories follow item names; Dota 2 uses
+quality prefixes. Each filter or sort change starts on the first page.
+Profile settings let signed-in users change their display name and icon.
+
 ## Folder map
 
 ```
+account/index.html      standalone register/login page served by the account API
 src/
   main.tsx              entry point, loads styles
   App.tsx               routes: which page shows for which URL
@@ -59,10 +65,11 @@ src/
     Icon.tsx            small inline icons
   pages/
     Dashboard.tsx       summary tiles + market table
-    Watchlist.tsx
-    Compare.tsx
+    Item.tsx            price history, update markers and watchlist actions
+    Watchlist.tsx       saved items and change since added
+    Compare.tsx         price histories across item variants
     Movements.tsx       price movements
-    Profile.tsx
+    Profile.tsx         email registration, sign-in and account details
 ```
 
 ## Where data plugs in

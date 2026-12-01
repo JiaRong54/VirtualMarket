@@ -75,6 +75,15 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     })
   }
 
+  function saveProfile(username: string, icon: string | null) {
+    if (!user) return Promise.resolve(false)
+    return run(async () => {
+      const updated = await accountRequest<User>('/me/profile', 'PUT', { username, icon }, user.id)
+      setUser(updated)
+      channel.current?.postMessage('changed')
+    })
+  }
+
   function signOut() {
     return run(async () => {
       await accountRequest('/auth/logout', 'POST')
@@ -121,7 +130,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  return <AccountContext.Provider value={{ user, items, busy, error, refresh, signIn, signOut,
+  return <AccountContext.Provider value={{ user, items, busy, error, refresh, signIn, signOut, saveProfile,
     has: (name, game) => items.some(item => same(item, name, game)), add, remove }}>
     {children}
   </AccountContext.Provider>

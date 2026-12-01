@@ -20,10 +20,10 @@ The website and the collection pipeline exist to answer that question with data.
 | --- | --- |
 | Market table for CS2 and Dota 2, with a game switch | Working |
 | Item pages with daily Steam price history charts | Working |
-| Game update markers on item charts | Working (needs `timeline/update_events.csv` filled in) |
+| Game update markers on item charts | Implemented with events from `timeline/update_events.csv` |
 | Price Movements: biggest gains and drops over 1, 7 and 30 days, filtered by sales | Working |
 | Account watchlist with change since added | Implemented locally; requires UserProfile service |
-| Automatic anomaly detection (unusual moves flagged) | In progress |
+| Automatic anomaly detection (unusual moves flagged) | Implemented in the loader, Movements page and item charts |
 | Update vs. price movement correlation study | In progress |
 | Compare versions of the same skin (wear, StatTrak, quality) | Working |
 | Email registration and login | Implemented locally; AWS integration pending |
@@ -36,7 +36,7 @@ The site is read-only on purpose. It never buys, sells or trades items.
                  Steam Community Market
                           |
                           v
-   EC2: backend/steam_sync.py  (systemd timer, about every 5 min)
+   EC2: backend/steam/steam_sync.py  (systemd timer, about every 5 min)
                           |
           +---------------+-----------------+
           v                                 v
@@ -44,7 +44,7 @@ The site is read-only on purpose. It never buys, sells or trades items.
    (steam_cloud.db)                 steam-latest.json, history/*.json
           |                                 |
           v                                 v
-   backend/history_api.py           frontend (React), served by nginx
+   backend/api/history_api.py           frontend (React), served by nginx
    (FastAPI, read-only)
 ```
 
@@ -63,10 +63,13 @@ The first collector called the Steam Market search endpoint directly, and Steam 
 
 ```
 backend/            Steam collection, SQLite storage, read-only API
-  steam_sync.py       scheduled collector + website publisher (runs on EC2)
-  steam_history.py    resumable Steam price history downloader
-  steam_market.py     single-item Steam price lookups
-  history_api.py      FastAPI app: GET /api/price-history
+  steam/steam_sync.py       scheduled collector + website publisher (runs on EC2)
+  steam/steam_history.py    resumable Steam price history downloader
+  steam/steam_market.py     single-item Steam price lookups
+  api/history_api.py      FastAPI app: GET /api/price-history
+  UserProfile/        registration, login, sessions and saved watchlists
+  tests/              market API and Steam collection tests
+  docs/               history API reference
   db/schema.sql       tables for items and price observations
 loader/             converters from raw data to the website's JSON
   convert_history.py  Steam history -> daily points + price movement stats
@@ -76,6 +79,11 @@ loader/             converters from raw data to the website's JSON
   flag_anomalies.py   unusual price moves, matched to game updates
   tests/              pytest tests with small made-up samples
 frontend/           React + TypeScript website (see frontend/README.md)
+  src/pages/          Dashboard, Item, Compare, Movements, Watchlist and Profile
+  src/components/     shared charts, market table, layout and account provider
+  src/lib/            API clients, watchlist access and chart helpers
+  public/data/        published price, history and event JSON
+  account/index.html  standalone account page served by the account API
 timeline/           update_events.csv, the game update timeline
 deploy/aws/         install script for the EC2 collector (systemd)
 collector/          retired Skinport Lambda, kept for the record
@@ -122,7 +130,7 @@ cd frontend && npm run build      # type check + production build
 Download Steam price history for CS2 (slow on purpose, one request every 15 seconds by default):
 
 ```bash
-python backend/steam_history.py --appid 730
+python -m backend.steam.steam_history --appid 730
 ```
 
 Convert it into the website's files:
@@ -146,7 +154,7 @@ python loader/flag_anomalies.py --site frontend/public/data
 ### 4. API (optional)
 
 ```bash
-uvicorn backend.history_api:app --reload
+uvicorn backend.api.history_api:app --reload
 # http://127.0.0.1:8000/api/price-history?market_hash_name=AK-47%20%7C%20Redline%20(Field-Tested)
 # http://127.0.0.1:8000/docs  for the interactive API page
 ```

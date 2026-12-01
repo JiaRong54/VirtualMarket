@@ -113,6 +113,7 @@ def batch(conn, client, history_enabled=False, limit=10, on_progress=None):
     try:
         for appid in GAMES:
             try:
+                endpoint = 'search/render'
                 result['search_items'] += fetch_page(conn, client, appid, now())
             except DownloadError as exc:
                 if exc.kind != 'item':
@@ -148,6 +149,7 @@ def batch(conn, client, history_enabled=False, limit=10, on_progress=None):
             failures = 0
             for appid, name in selected[:limit]:
                 try:
+                    endpoint = 'pricehistory'
                     data = client.get('pricehistory', dict(appid=appid, market_hash_name=name, l='english'))
                     validate_history(data)
                 except DownloadError as exc:
@@ -175,7 +177,8 @@ def batch(conn, client, history_enabled=False, limit=10, on_progress=None):
         until = stamp(now() + timedelta(seconds=max(3600, exc.retry_after)))
         with conn:
             set_state(conn, 'cooldown', until)
-        result.update(status='paused', reason=exc.kind, until=until)
+        result.update(status='paused', reason=exc.kind, until=until,
+                      endpoint=endpoint, appid=appid, retry_after=exc.retry_after)
     return result
 
 

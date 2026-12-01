@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
 
 from .accounts import connection
@@ -18,16 +18,9 @@ class NewItem(ItemKey):
     added_price_minor: int | None = Field(default=None, strict=True, ge=0, le=9007199254740991)
 
 
-def install_watchlist(app, db_path, current_user):
+def install_watchlist(app, db_path, current_user, write_user):
     """Register routes using the existing account session validator."""
     router = APIRouter(prefix="/api/watchlist")
-
-    def write_user(request: Request, user=Depends(current_user)):
-        # A stale tab must not modify a different account after another tab logs in.
-        expected = request.headers.get("X-VirtualMarket-User")
-        if expected is not None and expected != str(user["id"]):
-            raise HTTPException(409, "Account changed. Refresh before editing your watchlist.")
-        return user
 
     @router.get("")
     def get_watchlist(user=Depends(current_user)):
