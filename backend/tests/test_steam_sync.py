@@ -59,6 +59,20 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(batch(self.conn, client)['status'], 'cooldown')
         self.assertEqual(client.get.call_count, 1)
 
+    def test_repeated_limits_back_off_until_a_successful_page(self):
+        from datetime import timedelta
+        start = now()
+        client = Mock()
+        limited = DownloadError('limit', 'rate_limit')
+        client.get.side_effect = [limited, limited, page(730, ['A'], total=2), limited]
+        with patch('backend.steam.steam_sync.now', return_value=start) as clock:
+            self.assertEqual(batch(self.conn, client)['until'], (start + timedelta(hours=1)).isoformat())
+            clock.return_value = start + timedelta(hours=1)
+            self.assertEqual(batch(self.conn, client)['until'], (start + timedelta(hours=3)).isoformat())
+            clock.return_value = start + timedelta(hours=3)
+            self.assertEqual(batch(self.conn, client)['search_items'], 1)
+            self.assertEqual(batch(self.conn, client)['until'], (clock.return_value + timedelta(hours=1)).isoformat())
+
     def test_history_only_cs2_and_preserves_raw(self):
         history = dict(success=True, price_prefix='$', price_suffix='', prices=[['Nov 02 2026 01: +0', 0.29, '5']])
         client = Mock()

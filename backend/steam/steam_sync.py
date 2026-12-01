@@ -100,6 +100,7 @@ def fetch_page(conn, client, appid, current):
         set_state(conn, prefix + ':start', 0 if end >= total else end)
         set_state(conn, prefix + ':signature', signature)
         set_state(conn, prefix + ':reported_total', total)
+        set_state(conn, f'{appid}:search/render:limits', 0)
         set_state(conn, prefix + ':after', stamp(current + timedelta(hours=1)) if end >= total else '')
     return len(rows)
 
@@ -168,14 +169,21 @@ def batch(conn, client, history_enabled=False, limit=10, on_progress=None):
                     conn.execute('UPDATE history_items SET fetched_at=?,response_json=? WHERE appid=? AND market_hash_name=?',
                                  (stamp(now()), json.dumps(data, ensure_ascii=False, allow_nan=False), appid, name))
                     conn.execute('DELETE FROM sync_history_attempts WHERE appid=? AND market_hash_name=?', (appid, name))
+                    set_state(conn, f'{appid}:pricehistory:limits', 0)
                 result['histories'] += 1
                 if on_progress and result['histories'] % 10 == 0 and result['histories'] < len(selected[:limit]):
                     on_progress(dict(result))
         if result['page_errors']:
             result['status'] = 'partial'
     except DownloadError as exc:
-        until = stamp(now() + timedelta(seconds=max(3600, exc.retry_after)))
         with conn:
+            delay = 3600
+            if exc.kind == 'rate_limit':
+                key = f'{appid}:{endpoint}:limits'
+                streak = min(int(get_state(conn, key, '0')) + 1, 6)
+                set_state(conn, key, streak)
+                delay = min(86400, delay * 2 ** (streak - 1))
+            until = stamp(now() + timedelta(seconds=max(delay, exc.retry_after)))
             set_state(conn, 'cooldown', until)
         result.update(status='paused', reason=exc.kind, until=until,
                       endpoint=endpoint, appid=appid, retry_after=exc.retry_after)
