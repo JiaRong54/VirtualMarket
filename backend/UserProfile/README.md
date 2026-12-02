@@ -12,8 +12,8 @@ underscores, or hyphens). Sign-in still uses email and password. Usernames are
 display names, not unique login identifiers. Older clients that omit the name
 receive `User<id>`. Profile displays the saved username and icon.
 
-In Profile, choose **Edit profile** to change the username and pick an icon.
-The frontend saves both fields with `PUT /api/me/profile`. The session selects
+In Profile, choose **Edit profile** to change the username.
+The frontend uses the default avatar and saves the username with a null icon with `PUT /api/me/profile`. The session selects
 the account. The icon column holds `star`, `chart`, `grid`, or NULL for the
 default profile icon. Both `/api/me` and `/api/watchlist` return the saved fields.
 

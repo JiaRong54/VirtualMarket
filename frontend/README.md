@@ -44,7 +44,7 @@ npm run lint      # checks code style
 On Dashboard, focus **Search items** for up to six matching listings. Select a
 listing to open its item page. CS2 categories follow item names; Dota 2 uses
 quality prefixes. Each filter or sort change starts on the first page.
-Profile settings let signed-in users change their display name and icon.
+Profile settings let signed-in users change their display name.
 
 ## Folder map
 

@@ -75,10 +75,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     })
   }
 
-  function saveProfile(username: string, icon: string | null) {
+  function saveProfile(username: string) {
     if (!user) return Promise.resolve(false)
     return run(async () => {
-      const updated = await accountRequest<User>('/me/profile', 'PUT', { username, icon }, user.id)
+      const updated = await accountRequest<User>('/me/profile', 'PUT', { username, icon: null }, user.id)
       setUser(updated)
       channel.current?.postMessage('changed')
     })
