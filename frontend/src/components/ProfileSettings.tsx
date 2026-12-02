@@ -23,11 +23,9 @@ export function ProfileSettings({ user }: { user: User }) {
         <button className="link-btn" type="button" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
       </div>
     </form> : <div className="profile-actions">
+      <button className="watch-btn" type="button" disabled={busy}
+        onClick={() => { setUsername(user.username); setEditing(true) }}>Edit</button>
       <button className="watch-btn" disabled={busy} onClick={() => void signOut()}>Sign out</button>
-      <button className="watch-btn" type="button" aria-label="Edit profile" title="Edit profile" disabled={busy}
-        onClick={() => { setUsername(user.username); setEditing(true) }}>
-        <Icon name="edit" />
-      </button>
     </div>}
   </section>
 }
