@@ -1,7 +1,6 @@
 import type { Game } from '../types/market'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { UnusualMoves } from '../components/UnusualMoves'
 import { formatChange, formatCount, formatDay, formatPrice } from '../lib/format'
 import { itemPath, loadHistoryIndex, type HistoryIndexEntry } from '../lib/history'
 
@@ -169,8 +168,6 @@ export function Movements({ game = 'cs2' }: { game?: Game }) {
           Check the As of date: observations may be older than today.
         </p>
       </section>
-
-      <UnusualMoves game={game} />
     </>
   )
 }

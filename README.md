@@ -53,7 +53,7 @@ The site is read-only on purpose. It never buys, sells or trades items.
 3. **Publishing.** After each batch, the sync writes static JSON files for the website: the latest prices, one file per item's daily history, and an index with each item's recent price changes.
 4. **Website.** A React app reads those JSON files. It needs no server code, so any static host works.
 5. **Update timeline.** `timeline/update_events.csv` lists game updates from the official patch notes. `loader/build_events.py` turns it into the markers on the charts, and the same file is the input for the correlation study.
-6. **Anomaly detection.** `loader/flag_anomalies.py` flags days where an item's price moved far more than its normal daily move (z-score of 3 or more against the previous 30 days), matches each flag to a game update from the last 3 days, and writes `anomalies.json`. The Price Movements page shows the flags, and the item charts circle the flagged days.
+6. **Anomaly detection.** `loader/flag_anomalies.py` flags days where an item's price moved far more than its normal daily move (z-score of 3 or more against the previous 30 days), matches each flag to a game update from the last 3 days, and writes `anomalies.json`. The Unusual Moves page shows the flags, and the item charts circle the flagged days.
 7. **Update study and evaluation.** `loader/update_study.py` compares daily price moves in the 3 days after an update with normal days (Mann-Whitney U test) and writes `study.json`. `loader/evaluate.py` measures freshness, gaps, flag accuracy against hand labels from `loader/label_sample.py`, and cost, and writes `evaluation.json`. The Research page shows both.
 
 ### Data source history
